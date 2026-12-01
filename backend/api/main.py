@@ -1,18 +1,27 @@
 from __future__ import annotations
 
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import models  # noqa: F401 — registers ORM models on Base before create_all
-from .db import Base, engine
+from .config import settings
+from .db import Base, SessionLocal, engine
+from .ml_runtime import runtime
 from .routers import actuators, admin, alerts, auth, devices, field, lab, plants, predict, tenants, ws
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    if settings.warm_demo_recordings:
+        with SessionLocal() as db:
+            plant_ids = [pid for (pid,) in db.query(models.Plant.id).all()]
+        # Daemon thread: startup isn't blocked, and requests that arrive mid-warm-up just
+        # wait on (or generate) that one plant's recording — see demo_recording_for_plant.
+        threading.Thread(target=runtime.warm_up, args=(plant_ids,), name="warm-demo-recordings", daemon=True).start()
     yield
 
 

@@ -13,6 +13,7 @@ def client(tmp_path, monkeypatch):
     since config.settings reads it once at import time."""
     db_path = tmp_path / "test.db"
     monkeypatch.setenv("PLANTHEALTH_DATABASE_URL", f"sqlite:///{db_path}")
+    monkeypatch.setenv("PLANTHEALTH_WARM_DEMO_RECORDINGS", "false")
 
     # Force a clean re-import of every api.* module so config.settings picks up the env var
     # above rather than reusing a cached settings object from a previous test.

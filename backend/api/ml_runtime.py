@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import sys
+import threading
+import time
 from pathlib import Path
 
 import joblib
@@ -41,12 +44,20 @@ class ModelNotTrainedError(RuntimeError):
 # trained model's window_minutes.
 DEMO_HISTORY_DAYS = 7.5
 
+_SENSOR_COLUMNS = ("potential_mv", "air_temp_c", "humidity_pct", "leaf_temp_c")
+
+# uvicorn's logger, so warm-up progress shows in the run.sh console (the root logger
+# is left at WARNING by uvicorn's default config).
+log = logging.getLogger("uvicorn.error")
+
 
 class MLRuntime:
     def __init__(self, models_dir: Path):
         self.models_dir = models_dir
         self._loaded = False
         self._recording_cache: dict[str, "pd.DataFrame"] = {}
+        self._cache_locks: dict[str, threading.Lock] = {}
+        self._cache_locks_guard = threading.Lock()
 
     def _ensure_loaded(self) -> None:
         if self._loaded:
@@ -148,15 +159,49 @@ class MLRuntime:
         cache_key = f"{plant_id}:{fs_hz}"
         if cache_key in self._recording_cache:
             return self._recording_cache[cache_key]
-        seed = int(hashlib.sha256(plant_id.encode()).hexdigest(), 16) % (2**31)
-        class_label = self.demo_class_for_plant(plant_id)
-        cfg = PlantRecordingConfig(
-            plant_id=plant_id, class_label=class_label,  # type: ignore[arg-type]
-            duration_days=DEMO_HISTORY_DAYS, seed=seed, hardware=HardwareConfig(fs_hz=fs_hz),
-        )
-        df = generate_plant_recording(cfg)
-        self._recording_cache[cache_key] = df
-        return df
+        # One lock per key: the startup warm-up thread and a request for the same plant
+        # must not both spend ~1.4 s generating it.
+        with self._cache_locks_guard:
+            key_lock = self._cache_locks.setdefault(cache_key, threading.Lock())
+        with key_lock:
+            if cache_key in self._recording_cache:
+                return self._recording_cache[cache_key]
+            seed = int(hashlib.sha256(plant_id.encode()).hexdigest(), 16) % (2**31)
+            class_label = self.demo_class_for_plant(plant_id)
+            cfg = PlantRecordingConfig(
+                plant_id=plant_id, class_label=class_label,  # type: ignore[arg-type]
+                duration_days=DEMO_HISTORY_DAYS, seed=seed, hardware=HardwareConfig(fs_hz=fs_hz),
+            )
+            full = generate_plant_recording(cfg)
+            # Keep only the columns callers read. The full frame is ~500 MB per plant
+            # (constant string columns repeated on 6.5M rows); 17 seeded plants would fill
+            # an 8 GB machine. Sensor channels go to float32 (~104 MB per plant) — verified
+            # to give identical predicted classes and probabilities for every seeded plant
+            # at several trend offsets. timestamp_s is i/fs, so it stays exact as float64.
+            df = pd.DataFrame({
+                "timestamp_s": full["timestamp_s"].to_numpy(),
+                **{c: full[c].to_numpy(dtype=np.float32) for c in _SENSOR_COLUMNS},
+            })
+            del full
+            self._recording_cache[cache_key] = df
+            return df
+
+    def warm_up(self, plant_ids: list[str]) -> None:
+        """Load the model and pre-generate every plant's demo recording, so the first page
+        load after a (re)start doesn't pay ~1.4 s per plant. Called from a background thread
+        at API startup; errors are logged, never raised, since requests regenerate lazily."""
+        start = time.perf_counter()
+        try:
+            self._ensure_loaded()
+            for plant_id in plant_ids:
+                self.demo_recording_for_plant(plant_id)
+        except ModelNotTrainedError as e:
+            log.warning("Skipping demo-recording warm-up: %s", e)
+            return
+        except Exception:
+            log.exception("Demo-recording warm-up failed; recordings will be generated on demand")
+            return
+        log.info("Warmed %d demo recordings in %.1fs", len(plant_ids), time.perf_counter() - start)
 
     def window_from_recording(self, df: "pd.DataFrame", end_offset_days: float, fs_hz: float) -> dict:
         """One window ending `end_offset_days` before the end of `df` (0 = the most recent
@@ -209,10 +254,9 @@ class MLRuntime:
             "fs_hz": fs_hz / stride,
             "downsample_stride": stride,
             "timestamp_s": sliced["timestamp_s"].tolist(),
-            "potential_mv": sliced["potential_mv"].tolist(),
-            "air_temp_c": sliced["air_temp_c"].tolist(),
-            "humidity_pct": sliced["humidity_pct"].tolist(),
-            "leaf_temp_c": sliced["leaf_temp_c"].tolist(),
+            # Shortest float32 repr ("12.345678"), not the widened float64
+            # ("12.345678482055664") — this feeds the waveform viewer and the CSV export.
+            **{c: sliced[c].to_numpy().astype(str).astype(np.float64).tolist() for c in _SENSOR_COLUMNS},
         }
 
 

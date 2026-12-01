@@ -25,5 +25,9 @@ class Settings(BaseSettings):
     ml_models_dir: Path = BACKEND_DIR / "ml" / "models"
     synthetic_data_dir: Path = BACKEND_DIR / "data" / "generated"
 
+    # Pre-generate every plant's demo recording in a background thread at startup, so the
+    # first page load after a restart (incl. every --reload) isn't slow. Off in tests.
+    warm_demo_recordings: bool = True
+
 
 settings = Settings()
