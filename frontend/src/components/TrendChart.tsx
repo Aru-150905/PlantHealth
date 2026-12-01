@@ -35,7 +35,7 @@ export default function TrendChart({ points, days }: { points: TrendPoint[]; day
   return (
     <div className="w-full">
       <ResponsiveContainer width="100%" height={160}>
-        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--status-critical)" stopOpacity={0.12} />
@@ -49,7 +49,7 @@ export default function TrendChart({ points, days }: { points: TrendPoint[]; day
           />
           <YAxis
             domain={[0, 100]} tick={{ fill: "var(--chart-text-muted)", fontSize: 11 }}
-            axisLine={false} tickLine={false} width={34} tickFormatter={(v) => `${v}%`}
+            axisLine={false} tickLine={false} width={40} tickFormatter={(v) => `${v}%`}
           />
           <ReferenceLine y={70} stroke="var(--chart-baseline)" strokeDasharray="2 3" />
           <Tooltip

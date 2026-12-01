@@ -92,7 +92,7 @@ export default function WaveformViewer({ plantId }: { plantId: string }) {
       {!loading && signal && view === "time" && (
         <>
           <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={timeData} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
+            <LineChart data={timeData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--chart-gridline)" strokeWidth={1} vertical={false} />
               <XAxis dataKey="t" tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={{ stroke: "var(--chart-baseline)" }} tickLine={false} />
               <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={false} tickLine={false} width={32} />
@@ -107,7 +107,7 @@ export default function WaveformViewer({ plantId }: { plantId: string }) {
           <p className="text-[11px] text-gray-400 dark:text-gray-500 -mt-1">Differential leaf potential, mV</p>
 
           <ResponsiveContainer width="100%" height={90}>
-            <LineChart data={timeData} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
+            <LineChart data={timeData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--chart-gridline)" strokeWidth={1} vertical={false} />
               <XAxis dataKey="t" tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={{ stroke: "var(--chart-baseline)" }} tickLine={false} />
               <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={false} tickLine={false} width={32} domain={["auto", "auto"]} />
@@ -126,10 +126,10 @@ export default function WaveformViewer({ plantId }: { plantId: string }) {
       {!loading && signal && view === "frequency" && (
         <>
           <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={spectrum} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
+            <LineChart data={spectrum} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--chart-gridline)" strokeWidth={1} vertical={false} />
               <XAxis dataKey="f" tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={{ stroke: "var(--chart-baseline)" }} tickLine={false} label={{ value: "Hz", position: "insideBottomRight", offset: -4, fontSize: 10, fill: "var(--chart-text-muted)" }} />
-              <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={false} tickLine={false} width={32} />
+              <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 10 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip
                 formatter={(v) => [Number(v).toExponential(2), "magnitude"]}
                 labelFormatter={(l) => `${l} Hz`}

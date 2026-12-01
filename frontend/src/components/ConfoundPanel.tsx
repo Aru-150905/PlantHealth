@@ -28,10 +28,10 @@ export default function ConfoundPanel({ panel }: { panel: ConfoundPanelOut }) {
       ) : (
         <>
           <ResponsiveContainer width="100%" height={160}>
-            <BarChart data={panel.by_class} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
+            <BarChart data={panel.by_class} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--chart-gridline)" strokeWidth={1} vertical={false} />
               <XAxis dataKey="class_label" tick={{ fill: "var(--chart-text-muted)", fontSize: 11 }} axisLine={{ stroke: "var(--chart-baseline)" }} tickLine={false} />
-              <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} width={34} />
+              <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
               <Tooltip
                 formatter={(v, _n, item) => [`${Number(v).toFixed(4)} °C (n=${(item?.payload as { n_plants?: number } | undefined)?.n_plants})`, "chamber temp std"]}
                 contentStyle={{ background: "var(--chart-surface)", border: "1px solid var(--chart-gridline)", borderRadius: 8, fontSize: 12 }}

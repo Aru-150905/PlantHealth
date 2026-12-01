@@ -168,7 +168,7 @@ export default function AdminDashboard() {
             <p className="text-sm text-gray-400 dark:text-gray-500 py-6 text-center">No predictions recorded yet.</p>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={summary.prediction_volume} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
+              <BarChart data={summary.prediction_volume} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="var(--chart-gridline)" strokeWidth={1} vertical={false} />
                 <XAxis dataKey="date" tick={{ fill: "var(--chart-text-muted)", fontSize: 11 }} axisLine={{ stroke: "var(--chart-baseline)" }} tickLine={false} />
                 <YAxis tick={{ fill: "var(--chart-text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} width={34} allowDecimals={false} />

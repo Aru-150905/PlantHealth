@@ -9,7 +9,7 @@ import csv
 import io
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from ..db import get_db
@@ -101,14 +101,14 @@ def export_csv(
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(["is_synthetic", "timestamp_s", "potential_mv", "air_temp_c", "humidity_pct", "leaf_temp_c"])
-    for i in range(len(signal["timestamp_s"])):
-        writer.writerow([
-            True, signal["timestamp_s"][i], signal["potential_mv"][i],
-            signal["air_temp_c"][i], signal["humidity_pct"][i], signal["leaf_temp_c"][i],
-        ])
-    buf.seek(0)
-    return StreamingResponse(
-        buf, media_type="text/csv",
+    writer.writerows(zip(
+        [True] * len(signal["timestamp_s"]), signal["timestamp_s"], signal["potential_mv"],
+        signal["air_temp_c"], signal["humidity_pct"], signal["leaf_temp_c"],
+    ))
+    # One body, not StreamingResponse over the StringIO: that iterates it line by line,
+    # sending ~18k tiny chunks for a 30-min export (~1.6 s instead of a few ms).
+    return Response(
+        buf.getvalue(), media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{plant.id}_synthetic.csv"'},
     )
 
