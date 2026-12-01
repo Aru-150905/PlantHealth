@@ -436,8 +436,9 @@ export const api = {
     get<SignalOut>(`/plants/${plantId}/signal?duration_minutes=${durationMinutes}&offset_minutes=${offsetMinutes}`),
   features: (plantId: string) => get<FeaturesOut>(`/plants/${plantId}/features`),
   explain: (plantId: string) => get<ExplainOut>(`/plants/${plantId}/explain`),
-  exportCsvUrl: (plantId: string, durationMinutes: number) =>
-    `/api/plants/${plantId}/export.csv?duration_minutes=${durationMinutes}`,
+  // same auth-header problem as the calibration curve: a plain <a href download> 401s
+  exportCsvBlobUrl: (plantId: string, durationMinutes: number) =>
+    fetchAuthenticatedBlobUrl(`/plants/${plantId}/export.csv?duration_minutes=${durationMinutes}`),
   confoundPanel: () => get<ConfoundPanelOut>("/tenants/me/confound-panel"),
 
   adminSummary: () => get<AdminSummary>("/admin/summary"),

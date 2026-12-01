@@ -67,6 +67,7 @@ export default function LabHome() {
   const [calibrationUrl, setCalibrationUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   // see FarmerHome.tsx for why this guard exists — StrictMode double-invoke + real POSTs
   const didInit = useRef(false)
@@ -149,6 +150,23 @@ export default function LabHome() {
     }
   }
 
+  async function exportCsv(plantId: string) {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const url = await api.exportCsvBlobUrl(plantId, 30)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `${plantId}_synthetic.csv`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't export the CSV — try again."))
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="min-h-dvh bg-gray-50 dark:bg-gray-900">
       <div className="bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-center text-sm font-medium py-2 px-4 flex items-center justify-center gap-1.5">
@@ -204,12 +222,12 @@ export default function LabHome() {
                   <RefreshIcon className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
                 </button>
                 {canExport && plant && (
-                  <a
-                    href={api.exportCsvUrl(plant.id, 30)} download
-                    className="ml-auto text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 shrink-0 transition-colors"
+                  <button
+                    onClick={() => exportCsv(plant.id)} disabled={exporting}
+                    className="ml-auto text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 shrink-0 transition-colors cursor-pointer"
                   >
-                    ⤓ Export CSV
-                  </a>
+                    {exporting ? "Exporting…" : "⤓ Export CSV"}
+                  </button>
                 )}
               </div>
               <h2 className="text-xl font-mono text-gray-900 dark:text-gray-100">
