@@ -17,9 +17,8 @@ Requires the backend running at `http://127.0.0.1:8000` (see `backend/api/README
 
 - `src/api/client.ts` — typed fetch wrapper + every backend endpoint the UI calls.
 - `src/state/auth.tsx` — auth/tenant/onboarding context. Loads `tenant` and `onboarding`
-  **together**, never independently — see
-  `~/Desktop/PlantHealth-Decisions/08-frontend-and-bugs-found-by-testing.md` for the bug
-  that happens if you don't.
+  **together**, never independently; loading them separately caused a race when switching
+  accounts.
 - `src/state/onboardingRouting.ts` — the one place that decides which onboarding wizard (if
   any) an account still needs, given its role. Used by both the route guard and the
   settings-page role switch so they can't disagree.
@@ -28,8 +27,8 @@ Requires the backend running at `http://127.0.0.1:8000` (see `backend/api/README
 - `src/pages/` — `Login`, `Register`, `RoleChoice` (the first-run two-button screen),
   `onboarding/FarmerOnboarding` (9-step wizard), `onboarding/LabOnboarding` (single dense
   form), `FarmerHome` (the full section-6 farmer view — verdict, sentinel field map, trend,
-  remedy, all tier-gated and onboarding-driven), `LabHome` (placeholder landing — the full
-  signal viewer + confound panel land in step 6), `Settings` (role + language switch).
+  remedy, all tier-gated and onboarding-driven), `LabHome` (signal viewer, features, SHAP and
+  confound panel, in tabs), `Settings` (role + language switch).
 - `src/components/FieldMap.tsx` — the sentinel field map (section 4): rings fading with
   distance, a live block-size slider, status-colored cells (good/critical/unknown) with an
   icon + legend, never color alone. `TrendChart.tsx` (Premium/Pro) and `TrendSummary.tsx`
@@ -53,16 +52,12 @@ Requires the backend running at `http://127.0.0.1:8000` (see `backend/api/README
 `FarmerHome` and `LabHome` are different components with different vocabulary, different
 layout, and different data driving them (coverage ratio + watering-based remedy copy vs.
 experimental design + confound panel status) — not one component with fields hidden by role.
-Verified by hand in a real browser across every seeded tier, not just by code review; see the
-decision log entry above for what that testing caught.
+Verified by hand in a real browser across every seeded tier, not just by code review.
 
-## Known gaps (land in later steps)
+## Tests
 
-- Field map / neighbour-inference visualization (step 5), signal viewer + confound panel
-  chart (step 6), admin dashboard (step 7) — `FarmerHome`/`LabHome` are real but intentionally
-  minimal placeholders for those.
-- CSV upload for lab ground-truth assay data is captured as a flag in onboarding but not
-  wired to actually upload/process a file yet.
-- No frontend test suite yet (Vitest/RTL) — correctness here was verified through the actual
-  running app (build + manual browser testing) rather than automated frontend tests; worth
-  adding if the UI surface keeps growing.
+```bash
+npm test
+```
+
+Vitest covers shared logic. The pages themselves were checked by hand in a browser.

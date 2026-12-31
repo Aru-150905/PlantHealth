@@ -35,16 +35,14 @@ one dual-role, one platform admin), all with password `demo-password-123`.
   which tenants are on which version without a separate version-bump ritual.
 - `sentinel.py` — the confidence-decay model behind the farmer field map (section 4):
   concentric rings around the sentinel, confidence strictly decreasing per ring, a floor
-  below which a cell becomes "unknown" rather than a false guess. See
-  `~/Desktop/PlantHealth-Decisions/09-farmer-view-and-sentinel.md`.
+  below which a cell becomes "unknown" rather than a false guess.
 - `routers/` — `auth` (register/login/me), `tenants` (tier-limits readout, role/onboarding
   setting, the confound panel, the Pro-only calibration curve), `devices`/`plants`
   (tier-enforced CRUD), `predict` (the gated prediction endpoint), `field` (the sentinel
   field map + 24h/7d trend), `lab` (signal/features/SHAP/CSV export — section 7), `admin`
   (section 10: all tenants + usage, device fleet health, model registry, prediction volume,
   cross-tenant device artefact-flagging), `alerts` (section 9's alerts row — tier-gated
-  preference storage, delivery stubbed/simulated, see
-  `~/Desktop/PlantHealth-Decisions/12-step8-tier-gating-audit.md`), `ws` (live streaming).
+  preference storage, delivery stubbed/simulated), `ws` (live streaming).
 - `seed.py` — per section 11: demo tenants on every tier with plausible devices/plants.
 
 ## Tier enforcement, concretely
@@ -56,22 +54,18 @@ that hits it over the actual HTTP API — not a unit test of `tiers.py` in isola
 cd backend && source .venv/bin/activate && python -m pytest tests/ -v
 ```
 
-## What's NOT built yet (later steps)
+## What's NOT built
 
-- The role-fork onboarding wizards (farmer/lab) that actually populate Tenant.role and the
-  farmer/lab-specific profile fields (step 4).
 - Real device ingestion — `/ws/stream` and `/plants/{id}/predict` without a body both serve
   a **synthetic** demo signal (always `is_synthetic=true`); there is no real hardware
   connection in this project, so there's nothing to wire a "real" path to yet.
-- Admin router endpoints (`require_admin` dependency exists and is tested implicitly via
-  `User.is_admin`, but section 10's actual dashboard endpoints land in step 7).
-- Alerting (email/webhook — section 9's `alerts` tier field is tracked in `TIER_LIMITS` but
-  nothing sends one yet).
+- Real alert delivery (email/webhook). Preferences and test sends work, but nothing is
+  actually sent.
 
 ## Auth notes
 
-JWT bearer tokens, `bcrypt` for password hashing (not `passlib` — see
-`~/Desktop/PlantHealth-Decisions/07-fastapi-backend.md` for why). `PLANTHEALTH_SECRET_KEY`
+JWT bearer tokens, `bcrypt` for password hashing (not `passlib`, whose
+bcrypt backend breaks with bcrypt 4.1 and later). `PLANTHEALTH_SECRET_KEY`
 has an insecure dev default so the app runs with zero config per the brief's "everything
 runs locally with one command" — override it before any real deployment. No migration tool;
 local schema changes mean deleting `plant_health.db` and re-seeding.

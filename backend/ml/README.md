@@ -75,8 +75,7 @@ it plausibly:
 This is reported as the honest finding it is, not tuned away — the brief asked to "compare
 them honestly," and the honest comparison is that the engineered, physiology-motivated
 feature pipeline substantially outperforms this particular simplified raw-window approach on
-this dataset. See `~/Desktop/PlantHealth-Decisions/05-ml-pipeline.md` for the reasoning
-trail. If this project needs a competitive raw-window baseline, swap in the canonical
+this dataset. If this project needs a competitive raw-window baseline, swap in the canonical
 `sktime`/`aeon` MiniRocket implementation rather than tuning this one — see "What's
 simplified" above.
 
@@ -113,8 +112,7 @@ real plants genuinely respond to temperature and humidity — but given the deli
 injected compressor artefact, a meaningful share is plausibly the chamber, not the plant.
 This is reported in `reports/metrics.json` (`confound_ablation`) and
 `models/metadata.json` (`confound_ablation_accuracy_points_from_environment`), and is kept
-in the model rather than quietly fixed by dropping environment features — see
-`~/Desktop/PlantHealth-Decisions/06-confound-finding.md` for why. The lab view's confound
+in the model rather than quietly fixed by dropping environment features. The lab view's confound
 panel (brief section 7) is built around surfacing exactly this.
 
 ## Reports

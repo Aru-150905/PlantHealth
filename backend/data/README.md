@@ -12,9 +12,7 @@ We searched Zenodo, Dryad, Figshare, PhysioNet, Kaggle, and the papers this brie
 None exists that matches this project's exact setup: leaf-pair differential Ag/AgCl surface
 potential + stem reference electrode, four classes (healthy/drought/heat/salinity) with
 multi-day drought/salinity dynamics *and* fast heat transients in one consistent recording
-protocol, per-plant labels (needed for leave-one-plant-out CV), freely downloadable. The full
-search writeup, including what *does* exist and why each candidate doesn't fit, is in
-`~/Desktop/PlantHealth-Decisions/02-real-data-search.md` on the machine this was built on.
+protocol, per-plant labels (needed for leave-one-plant-out CV), freely downloadable.
 
 ## What's modeled vs. what's invented
 
@@ -22,7 +20,7 @@ search writeup, including what *does* exist and why each candidate doesn't fit, 
 |---|---|---|
 | Diurnal rhythm present in all classes | General plant electrophysiology literature (Volkov) — surface potentials track light/dark cycles | Exact amplitude (10 mV base), exact waveform shape (sinusoid + 2nd harmonic for light/dark asymmetry) |
 | Heat = fast "variation potentials" | Volkov's characterization of variation potentials: hydraulically-propagated, fast-rising, slower-decaying, tens of mV, seconds-to-minutes | Exact rate (6/hour), exact amplitude range (15–45 mV), exact pulse shape (biexponential kernel) |
-| Drought = slow baseline shift + shrinking diurnal amplitude | General consensus across the drought-classification literature found in the search (Chatterjee et al.-style work; see the search writeup) that drought signatures develop over days, not seconds | Exact drift rate (4 mV/day), exact amplitude decay rate (12%/day) |
+| Drought = slow baseline shift + shrinking diurnal amplitude | General consensus across the drought-classification literature found in the search (Chatterjee et al.-style work) that drought signatures develop over days, not seconds | Exact drift rate (4 mV/day), exact amplitude decay rate (12%/day) |
 | Salinity = baseline shift + spiking between drought's and heat's | Ionic disruption at the root is well-established to shift baseline membrane/surface potentials; spike rate placed between drought and heat per the brief's explicit instruction | Exact ramp shape (smoothstep over 3 days), exact spike rate/amplitude |
 | 50 Hz mains hum, electrode drift, movement artefacts | Standard real-world EEG/biopotential acquisition artefacts, explicitly called out in the brief | Exact amplitudes; electrode drift modeled as a scaled random walk (√t scaling), which is a common *approximation* of 1/f noise, not a literal 1/f power-spectrum synthesis |
 | Compressor confound on chamber temperature | Real BOD/refrigerated incubator physics — compressor duty cycle increases as the setpoint moves further from ambient | The specific period-vs-delta relationship (14 min near ambient → 3 min at the heat arm's setpoint) is invented to be *illustrative*, not measured from a real chamber |
@@ -92,7 +90,7 @@ Every row this script writes is `is_synthetic=False` — and `train.py` now deri
 `is_synthetic` from the manifest rather than assuming synthetic, so a model trained this way
 correctly reports itself as real everywhere downstream (metadata.json, report plots, the
 honest-metrics print at the end). A manifest mixing synthetic and real plants is refused
-outright — see `~/Desktop/PlantHealth-Decisions/13-real-data-loader.md`.
+outright.
 
 A plant with NaNs in any signal column, or with no matching row in `--labels-csv`, is
 skipped (not fatal) with a clear reason printed at the end — fix the source file and rerun
