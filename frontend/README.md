@@ -54,7 +54,10 @@ layout, and different data driving them (coverage ratio + watering-based remedy 
 experimental design + confound panel status) — not one component with fields hidden by role.
 Verified by hand in a real browser across every seeded tier, not just by code review.
 
-## Known gaps
+## Tests
 
-- No frontend test suite yet (Vitest/RTL). The UI was checked by building it and testing by
-  hand in a browser.
+```bash
+npm test
+```
+
+Vitest covers shared logic. The pages themselves were checked by hand in a browser.
