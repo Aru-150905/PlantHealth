@@ -1,5 +1,7 @@
 # PlantHealth — plant stress monitoring platform
 
+[![ci](https://github.com/Aru-150905/PlantHealth/actions/workflows/ci.yml/badge.svg)](https://github.com/Aru-150905/PlantHealth/actions/workflows/ci.yml)
+
 A full-stack plant stress monitoring platform: synthetic leaf-electrophysiology data, an
 ML pipeline that classifies plant state (healthy / drought / heat / salinity) with a
 calibrated confidence score, and a web app forked between a farmer-facing field view and a
